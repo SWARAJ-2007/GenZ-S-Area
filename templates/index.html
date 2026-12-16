@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GenZ'S AREA </title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-links">
+      <a class="active" href="{{ url_for('index') }}">Home</a>
+      <a href="#about">About</a>
+    </div>
+      <div class="brand">
+      <div class="brand-icon">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="32" height="32" role="img" aria-label="G Logo">
+          <defs>
+            <linearGradient id="metalFrame" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#374151" />
+              <stop offset="50%" stop-color="#111827" />
+              <stop offset="100%" stop-color="#1f2937" />
+            </linearGradient>
+            <linearGradient id="emeraldGlass" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#4ade80" />
+              <stop offset="50%" stop-color="#22c55e" />
+              <stop offset="100%" stop-color="#059669" />
+            </linearGradient>
+            <filter id="greenGlow" x="-20%" y="-20%" width="140%" height="140%">
+              <feDropShadow dx="0" dy="0" stdDeviation="2.5" flood-color="#22c55e" flood-opacity="0.65" />
+            </filter>
+          </defs>
+          <!-- Outer Dark Metal Octagonal Frame -->
+          <polygon points="20,6 44,6 56,18 56,24 44,24 40,18 24,18 18,24 18,40 24,46 42,46 44,44 44,37 32,37 32,28 56,28 56,46 44,58 20,58 8,46 8,18" fill="url(#metalFrame)" stroke="#4b5563" stroke-width="1.2" />
+          <!-- Inner Glowing Emerald Glass Core -->
+          <polygon points="21,10 43,10 52,19 52,21 46,21 41,15 23,15 15,23 15,41 23,49 43,49 47,45 47,34 35,34 35,31 52,31 52,45 43,54 21,54 12,45 12,19" fill="url(#emeraldGlass)" filter="url(#greenGlow)" />
+          <!-- Top Glass Specular Highlight -->
+          <line x1="21" y1="10" x2="43" y2="10" stroke="#bbf7d0" stroke-width="1.4" stroke-linecap="round" />
+        </svg>
+      </div>
+      <div class="brand-text">GenZ'S<span> AREA</span></div>
+    </div>
+  </nav>
+
+  <div class="container">
+    <!-- Hero Box (সব লেখা ও বাটন একদম মিডিলে) -->
+    <div class="hero-box hero-centered">
+      <span class="badge">BUILT FOR GenZ'S</span>
+      <h1 class="welcome-heading">
+        <span class="welcome-green">Welcome to GenZ'S</span> <span class="area-green">AREA</span>
+      </h1>
+      <p>
+        Your all-in-one digital space for fast student onboarding, smart campus access,
+        and zero-hassle verification.
+      </p>
+      <div class="hero-buttons">
+        <a class="btn btn-green" href="{{ url_for('user_login') }}">User Login</a>
+        <a class="btn btn-dark" href="{{ url_for('admin_login') }}">Admin Login</a>
+        <a class="btn btn-green" href="{{ url_for('register') }}">Create Account</a>
+      </div>
+    </div>
+
+    <!-- About Section + 4 বড় Feature Cards (01 - 04) -->
+    <div id="about" class="about-section-wrap">
+      <div class="about-box about-centered">
+        <span class="badge">WHY GENZ'S AREA</span>
+        <h2>No Clutter. Just Smart Access.</h2>
+        <p>
+          <span class="brand-genz">GenZ'S</span> <span class="brand-area">AREA</span> ditches slow, outdated campus queues for a sleek, dark-mode-first digital hub.
+          Whether you are registering your Student ID for the first time or managing verified records
+          as an admin, everything happens in seconds.
+        </p>
+      </div>
+
+      <div class="feature-grid">
+        <div class="feature-card">
+          <div class="feature-top">
+            <div class="feature-icon">🛡️</div>
+            <span class="feature-num">01</span>
+          </div>
+          <h3>Protected Access</h3>
+          <p>
+            Math CAPTCHA login, hashed passwords, live IP tracking, and automatic tab-close session protection.
+          </p>
+          <div class="feature-pills">
+            <span class="about-tag">Session Lock</span>
+            <span class="about-tag">IP Monitoring</span>
+          </div>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-top">
+            <div class="feature-icon">⚡</div>
+            <span class="feature-num">02</span>
+          </div>
+          <h3>Instant Student Onboarding</h3>
+          <p>
+            Quick single-step student registration with Student ID, guardian details, and instant dashboard activation.
+          </p>
+          <div class="feature-pills">
+            <span class="about-tag">Fast Signup</span>
+            <span class="about-tag">Verified ID</span>
+          </div>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-top">
+            <div class="feature-icon">📋</div>
+            <span class="feature-num">03</span>
+          </div>
+          <h3>Smart Application Review</h3>
+          <p>
+            One-click application submission with real-time admin approval, rejection tracking, and reference numbers.
+          </p>
+          <div class="feature-pills">
+            <span class="about-tag">Live Status</span>
+            <span class="about-tag">Ref Tracking</span>
+          </div>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-top">
+            <div class="feature-icon">🎛️</div>
+            <span class="feature-num">04</span>
+          </div>
+          <h3>Full Admin Control</h3>
+          <p>
+            Filter students by status, inspect live login/logout audit logs, reset passwords, or suspend accounts anytime.
+          </p>
+          <div class="feature-pills">
+            <span class="about-tag">Audit Logs</span>
+            <span class="about-tag">User Control</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <footer class="support-footer">
+    Presented by:<span><a>Team GenZ's From "SUR TECH" </span>|</a> Need Help? Customer Support:
+    <a href="mailto:genzsarea@gmail.com">genzsarea@gmail.com</a> |
+    <a href="tel:+91 9332726602">+91 9332726602</a> (9 AM – 9 PM)
+  </footer>
+</body>
+</html>

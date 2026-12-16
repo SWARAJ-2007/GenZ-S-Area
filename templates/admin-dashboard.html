@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard — GenZ'S AREA</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-links">
+      <a href="{{ url_for('index') }}">Home</a>
+      <a class="active" href="{{ url_for('admin_dashboard') }}">Admin Dashboard</a>
+      <a href="{{ url_for('logout') }}">Logout</a>
+    </div>
+   <div class="brand">
+      <div class="brand-icon">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="32" height="32" role="img" aria-label="G Logo">
+          <defs>
+            <linearGradient id="metalFrame" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#374151" />
+              <stop offset="50%" stop-color="#111827" />
+              <stop offset="100%" stop-color="#1f2937" />
+            </linearGradient>
+            <linearGradient id="emeraldGlass" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#4ade80" />
+              <stop offset="50%" stop-color="#22c55e" />
+              <stop offset="100%" stop-color="#059669" />
+            </linearGradient>
+            <filter id="greenGlow" x="-20%" y="-20%" width="140%" height="140%">
+              <feDropShadow dx="0" dy="0" stdDeviation="2.5" flood-color="#22c55e" flood-opacity="0.65" />
+            </filter>
+          </defs>
+          <!-- Outer Dark Metal Octagonal Frame -->
+          <polygon points="20,6 44,6 56,18 56,24 44,24 40,18 24,18 18,24 18,40 24,46 42,46 44,44 44,37 32,37 32,28 56,28 56,46 44,58 20,58 8,46 8,18" fill="url(#metalFrame)" stroke="#4b5563" stroke-width="1.2" />
+          <!-- Inner Glowing Emerald Glass Core -->
+          <polygon points="21,10 43,10 52,19 52,21 46,21 41,15 23,15 15,23 15,41 23,49 43,49 47,45 47,34 35,34 35,31 52,31 52,45 43,54 21,54 12,45 12,19" fill="url(#emeraldGlass)" filter="url(#greenGlow)" />
+          <!-- Top Glass Specular Highlight -->
+          <line x1="21" y1="10" x2="43" y2="10" stroke="#bbf7d0" stroke-width="1.4" stroke-linecap="round" />
+        </svg>
+      </div>
+      <div class="brand-text">GenZ'S<span> AREA</span></div>
+    </div>
+  </nav>
+
+  <div class="container" style="max-width: 1180px;">
+    <div class="glass-card">
+      <div class="top-bar">
+        <div>
+          <span class="badge">ADMINISTRATION CONTROL</span>
+          <h2>Admin Dashboard</h2>
+          <p class="muted">
+            Total Registered Users: <strong>{{ total_count }}</strong> · Showing: <strong>{{ users|length }}</strong>
+          </p>
+        </div>
+        <a class="btn btn-danger" href="{{ url_for('logout') }}">Logout</a>
+      </div>
+
+      <div class="filter-tabs">
+        <a class="filter-pill {% if active_tab == 'all' %}active{% endif %}" href="{{ url_for('admin_dashboard', tab='all', q=query) }}">All</a>
+        <a class="filter-pill {% if active_tab == 'pending' %}active{% endif %}" href="{{ url_for('admin_dashboard', tab='pending', q=query) }}">Pending</a>
+        <a class="filter-pill {% if active_tab == 'approved' %}active{% endif %}" href="{{ url_for('admin_dashboard', tab='approved', q=query) }}">Approved</a>
+        <a class="filter-pill {% if active_tab == 'rejected' %}active{% endif %}" href="{{ url_for('admin_dashboard', tab='rejected', q=query) }}">Rejected</a>
+        <a class="filter-pill {% if active_tab == 'not_submitted' %}active{% endif %}" href="{{ url_for('admin_dashboard', tab='not_submitted', q=query) }}">Not Submitted</a>
+      </div>
+
+      <form class="search-row" method="get" action="{{ url_for('admin_dashboard') }}">
+        <input type="hidden" name="tab" value="{{ active_tab }}" />
+        <input type="text" name="q" value="{{ query }}" placeholder="Search by name, email, student ID, mobile or ref no..." />
+        <button class="btn btn-green" type="submit">Search</button>
+        {% if query %}
+          <a class="btn" href="{{ url_for('admin_dashboard', tab=active_tab) }}">Clear</a>
+        {% endif %}
+      </form>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Student</th>
+              <th>Application &amp; Docs</th>
+              <th>Project Submission</th>
+              <th>Session &amp; Security State</th>
+              <th>Security &amp; Session Controls</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for u in users %}
+              <tr>
+                <td>
+                  <strong>{{ u.name }}</strong><br />
+                  <span class="muted">ID: {{ u.student_id }}</span><br />
+                  <span class="muted">{{ u.email }}</span><br />
+                  <span class="muted">{{ u.mobile }}</span>
+                </td>
+
+                <td>
+                  <span class="status-pill {% if u.app_status == 'Approved' %}status-approved{% elif u.app_status == 'Rejected' %}status-rejected{% elif u.app_status == 'Pending Verification' %}status-pending{% else %}status-neutral{% endif %}">
+                    {{ u.app_status }}
+                  </span><br />
+                  <span class="muted">Ref: {{ u.ref_no }}</span>
+                  {% if u.college_name %}
+                    <br /><span class="muted">{{ u.college_name }} ({{ u.department }})</span>
+                  {% endif %}
+                  {% if u.id_doc_file %}
+                    <br /><a style="color:#4ade80; font-size:0.78rem;" href="{{ url_for('static', filename='uploads/' + u.id_doc_file) }}" target="_blank">ID Doc</a>
+                  {% endif %}
+                  {% if u.result_doc_file %}
+                    · <a style="color:#4ade80; font-size:0.78rem;" href="{{ url_for('static', filename='uploads/' + u.result_doc_file) }}" target="_blank">Result</a>
+                  {% endif %}
+                  <div class="action-row" style="margin-top: 6px;">
+                    <form method="post" action="{{ url_for('review_app', user_id=u.id) }}">
+                      <input type="hidden" name="decision" value="Approved" />
+                      <button class="btn btn-approve" type="submit">Approve </button>
+                    </form>
+                    <form method="post" action="{{ url_for('review_app', user_id=u.id) }}">
+                      <input type="hidden" name="decision" value="Rejected" />
+                      <button class="btn btn-danger" type="submit">Reject </button>
+                    </form>
+                  </div>
+                </td>
+
+                <td>
+                  {% set p_status = u.project_status if u.project_status else 'Not Submitted' %}
+                  <span class="status-pill {% if p_status == 'Verified' %}status-approved{% elif p_status == 'Rejected' %}status-rejected{% elif p_status == 'Submitted' %}status-pending{% else %}status-neutral{% endif %}">
+                    {{ p_status }}
+                  </span>
+                  {% if u.project_title %}
+                    <br /><strong>{{ u.project_title }}</strong>
+                    <br /><span class="muted">{{ u.project_type }} · {{ u.project_mode }}</span>
+                    {% if u.project_mode == 'Group Project' %}
+                      <br /><span class="muted">Leader: {{ u.group_leader_name }} | Co-Leader: {{ u.group_coleader_name }}</span>
+                      <br /><span class="muted">Members: {{ u.group_members_details }}</span>
+                    {% endif %}
+                    {% if u.project_url %}
+                      <br /><a style="color:#4ade80; font-size:0.78rem;" href="{{ u.project_url }}" target="_blank">Project URL</a>
+                    {% endif %}
+                    {% if u.project_screenshot_file %}
+                      <br /><a style="color:#4ade80; font-size:0.78rem;" href="{{ url_for('static', filename='uploads/' + u.project_screenshot_file) }}" target="_blank">View Screenshot</a>
+                    {% endif %}
+                    {% if u.written_photo_file %}
+                      <br /><a style="color:#4ade80; font-size:0.78rem;" href="{{ url_for('static', filename='uploads/' + u.written_photo_file) }}" target="_blank">View Written Photo</a>
+                    {% endif %}
+                    <div class="action-row" style="margin-top: 8px;">
+                      <form method="post" action="{{ url_for('review_project', user_id=u.id) }}">
+                        <input type="hidden" name="decision" value="Verified" />
+                        <button class="btn btn-approve" type="submit">Verify Project</button>
+                      </form>
+                      <form method="post" action="{{ url_for('review_project', user_id=u.id) }}">
+                        <input type="hidden" name="decision" value="Rejected" />
+                        <button class="btn btn-danger" type="submit">Reject Project</button>
+                      </form>
+                    </div>
+                  {% else %}
+                    <br /><span class="muted">No project submitted yet</span>
+                  {% endif %}
+                </td>
+
+                <td>
+                  <span class="status-pill {% if u.account_status == 'Suspended' %}status-suspended{% else %}status-approved{% endif %}">
+                    {{ u.account_status }}
+                  </span><br />
+                  <span class="muted">Session: <strong>{{ 'Online' if u.is_online else 'Offline' }}</strong></span><br />
+                  <span class="muted">IP: {{ u.last_ip }}</span><br />
+                  <span class="muted">In: {{ u.last_login }}</span><br />
+                  <span class="muted">Out: {{ u.last_logout }}</span>
+                </td>
+
+                <td>
+                  <div class="action-stack">
+                    <div class="action-row">
+                      <form method="post" action="{{ url_for('toggle_suspend', user_id=u.id) }}">
+                        <button class="btn btn-warn" type="submit">
+                          {{ 'Unsuspend' if u.account_status == 'Suspended' else 'Suspend Session' }}
+                        </button>
+                      </form>
+                      <form method="post" action="{{ url_for('end_session', user_id=u.id) }}">
+                        <button class="btn" type="submit">End Session</button>
+                      </form>
+                    </div>
+
+                    <form class="reset-form" method="post" action="{{ url_for('reset_password', user_id=u.id) }}">
+                      <input class="reset-input" type="password" name="new_password" placeholder="New pass" minlength="4" required />
+                      <button class="btn" type="submit">Reset Pass</button>
+                    </form>
+
+                    <form method="post" action="{{ url_for('delete_user', user_id=u.id) }}" onsubmit="return confirm('Delete this user account?');">
+                      <button class="btn btn-danger" type="submit">Delete User</button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            {% else %}
+              <tr>
+                <td colspan="5" class="muted" style="text-align:center; padding: 18px;">No student records found.</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="glass-card">
+      <span class="badge">SECURITY &amp; SESSION AUDIT LOGS</span>
+      <h3 style="margin-bottom: 10px; color: #ffffff;">Recent Session &amp; Action Logs</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Account ID</th>
+              <th>Role</th>
+              <th>Action</th>
+              <th>IP Address</th>
+              <th>Date &amp; Time</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for log in logs %}
+              <tr>
+                <td><strong>{{ log.account_id }}</strong></td>
+                <td>{{ log.role }}</td>
+                <td>{{ log.action }}</td>
+                <td>{{ log.ip_address }}</td>
+                <td class="muted">{{ log.log_date }} {{ log.log_time }}</td>
+              </tr>
+            {% else %}
+              <tr>
+                <td colspan="5" class="muted" style="text-align:center; padding: 14px;">No activity logs recorded yet.</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <footer class="support-footer">
+   | Presented by:<span><a>  Team GenZ's From "SUR TECH" </span>|</a>
+  </footer>
+</body>
+</html>

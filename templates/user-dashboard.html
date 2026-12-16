@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Dashboard — GenZ'S AREA</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-links">
+      <a href="{{ url_for('index') }}">Home</a>
+      <a class="active" href="{{ url_for('user_dashboard') }}">Dashboard</a>
+      <a href="{{ url_for('logout') }}">Logout</a>
+    </div>
+   <div class="brand">
+      <div class="brand-icon">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="32" height="32" role="img" aria-label="G Logo">
+          <defs>
+            <linearGradient id="metalFrame" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#374151" />
+              <stop offset="50%" stop-color="#111827" />
+              <stop offset="100%" stop-color="#1f2937" />
+            </linearGradient>
+            <linearGradient id="emeraldGlass" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#4ade80" />
+              <stop offset="50%" stop-color="#22c55e" />
+              <stop offset="100%" stop-color="#059669" />
+            </linearGradient>
+            <filter id="greenGlow" x="-20%" y="-20%" width="140%" height="140%">
+              <feDropShadow dx="0" dy="0" stdDeviation="2.5" flood-color="#22c55e" flood-opacity="0.65" />
+            </filter>
+          </defs>
+          <!-- Outer Dark Metal Octagonal Frame -->
+          <polygon points="20,6 44,6 56,18 56,24 44,24 40,18 24,18 18,24 18,40 24,46 42,46 44,44 44,37 32,37 32,28 56,28 56,46 44,58 20,58 8,46 8,18" fill="url(#metalFrame)" stroke="#4b5563" stroke-width="1.2" />
+          <!-- Inner Glowing Emerald Glass Core -->
+          <polygon points="21,10 43,10 52,19 52,21 46,21 41,15 23,15 15,23 15,41 23,49 43,49 47,45 47,34 35,34 35,31 52,31 52,45 43,54 21,54 12,45 12,19" fill="url(#emeraldGlass)" filter="url(#greenGlow)" />
+          <!-- Top Glass Specular Highlight -->
+          <line x1="21" y1="10" x2="43" y2="10" stroke="#bbf7d0" stroke-width="1.4" stroke-linecap="round" />
+        </svg>
+      </div>
+      <div class="brand-text">GenZ'S<span> AREA</span></div>
+    </div>
+  </nav>
+
+  <div class="container">
+    <!-- Top Overview + Project Submit right beside Logout -->
+    <div class="glass-card">
+      <div class="top-bar">
+        <div>
+          <span class="badge">STUDENT PORTAL</span>
+          <h2>Welcome, {{ user.name }}</h2>
+          <p class="muted">
+            Account Status:
+            <span class="status-pill {% if user.account_status == 'Suspended' %}status-suspended{% else %}status-approved{% endif %}">
+              {{ user.account_status }}
+            </span>
+            · Application Flow:
+            <span class="status-pill {% if user.app_status == 'Approved' %}status-approved{% elif user.app_status == 'Rejected' %}status-rejected{% elif user.app_status == 'Pending Verification' %}status-pending{% else %}status-neutral{% endif %}">
+              {{ user.app_status }}
+            </span>
+            · Project:
+            <span class="status-pill {% if user.project_status == 'Submitted' %}status-approved{% else %}status-neutral{% endif %}">
+              {{ user.project_status if user.project_status else 'Not Submitted' }}
+            </span>
+          </p>
+          <p class="muted" style="margin-top: 6px;">
+            Reference No: <strong>{{ user.ref_no }}</strong> · Student ID: <strong>{{ user.student_id }}</strong>
+          </p>
+        </div>
+
+        <div class="nav-links">
+          <button class="btn btn-green" type="button" onclick="openProjectSubmit()">Project Submit</button>
+          <a class="btn btn-danger" href="{{ url_for('logout') }}">Logout</a>
+        </div>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-box">
+          <span>Email Address</span>
+          <strong>{{ user.email }}</strong>
+        </div>
+        <div class="info-box">
+          <span>Mobile Number</span>
+          <strong>{{ user.mobile }}</strong>
+        </div>
+        <div class="info-box">
+          <span>Gender</span>
+          <strong>{{ user.gender }}</strong>
+        </div>
+        
+      </div>
+    </div>
+
+    {% if app_err %}
+      <div class="glass-card">
+        <p class="muted" style="color: #fca5a5; font-weight: 600;">{{ app_err }}</p>
+      </div>
+    {% endif %}
+    {% if app_msg %}
+      <div class="glass-card">
+        <p class="muted" style="color: #4ade80; font-weight: 600;">{{ app_msg }}</p>
+      </div>
+    {% endif %}
+
+    <!-- Project Submission Section -->
+    <div id="project-submit-section" class="glass-card">
+      <span class="badge">PROJECT SUBMISSION</span>
+      <h3 style="margin-bottom: 6px; color: #ffffff;">Submit Digital or Written Project</h3>
+      <p class="muted" style="margin-bottom: 16px;">
+        Choose project type (<strong>Digital Project</strong> or <strong>Written Project</strong>) and team mode (<strong>Alone Project</strong> or <strong>Group Project</strong>).
+      </p>
+
+      <form method="post" action="{{ url_for('submit_project') }}" enctype="multipart/form-data">
+        <!-- 1st Choice: Digital Project vs Written Project -->
+        <div class="form-group">
+          <label>1. Select Project Type</label>
+          <div class="choice-pills">
+            <label class="choice-pill">
+              <input type="radio" name="project_type" value="Digital Project" onchange="syncProjectForm()" {% if user.project_type != 'Written Project' %}checked{% endif %} />
+              <span>Digital Project (Screenshot + URL)</span>
+            </label>
+            <label class="choice-pill">
+              <input type="radio" name="project_type" value="Written Project" onchange="syncProjectForm()" {% if user.project_type == 'Written Project' %}checked{% endif %} />
+              <span>Written Project (Photo / Image Upload)</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- 2nd Choice: Alone Project vs Group Project -->
+        <div class="form-group">
+          <label>2. Select Team Option</label>
+          <div class="choice-pills">
+            <label class="choice-pill">
+              <input type="radio" name="project_mode" value="Alone Project" onchange="syncProjectForm()" {% if user.project_mode != 'Group Project' %}checked{% endif %} />
+              <span>Alone Project</span>
+            </label>
+            <label class="choice-pill">
+              <input type="radio" name="project_mode" value="Group Project" onchange="syncProjectForm()" {% if user.project_mode == 'Group Project' %}checked{% endif %} />
+              <span>Group Project (Leader, Co-Leader &amp; Members)</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Common Project Name, Title & Details -->
+        <div class="info-grid">
+          <div class="form-group">
+            <label>Your Name</label>
+            <input class="input-box" type="text" name="project_author_name" value="{{ user.project_author_name or user.name }}" placeholder="Enter your full name" required />
+          </div>
+
+          <div class="form-group">
+            <label>Project Title</label>
+            <input class="input-box" type="text" name="project_title" value="{{ user.project_title }}" placeholder="Enter project title" required />
+          </div>
+
+          <div class="form-group">
+            <label id="techSubjectLabel">Tech Stack / Tools Used</label>
+            <input class="input-box" type="text" name="project_tech_or_subject" value="{{ user.project_tech_or_subject }}" placeholder="e.g. Python, Flask, HTML/CSS or Subject Name" />
+          </div>
+
+          <div class="form-group" id="pagesWrap" style="display: none;">
+            <label>Total Written Pages</label>
+            <input class="input-box" type="text" name="project_pages" value="{{ user.project_pages }}" placeholder="e.g. 18 pages" />
+          </div>
+        </div>
+
+        <!-- Digital Project Fields: Screenshot + URL -->
+        <div id="digitalFields" class="info-grid" style="margin-top: 6px;">
+          <div class="form-group">
+            <label>Project URL (Live Link / GitHub / Drive)</label>
+            <input class="input-box" type="url" name="project_url" value="{{ user.project_url }}" placeholder="https://example.com/my-project" />
+          </div>
+
+          <div class="form-group">
+            <label>Project Screenshot (PNG, JPG, JPEG, PDF)</label>
+            <input class="input-box" type="file" name="digital_screenshot" accept=".png,.jpg,.jpeg,.pdf" />
+            {% if user.project_screenshot_file %}
+              <p class="muted" style="margin-top: 6px;">
+                Uploaded: <a style="color: #4ade80;" href="{{ url_for('static', filename='uploads/' + user.project_screenshot_file) }}" target="_blank">View Screenshot</a>
+              </p>
+            {% endif %}
+          </div>
+        </div>
+
+        <!-- Written Project Fields: Photo / Image Upload -->
+        <div id="writtenFields" class="info-grid" style="margin-top: 6px; display: none;">
+          <div class="form-group">
+            <label>Upload Written Project Photo / Image (PNG, JPG, JPEG, PDF)</label>
+            <input class="input-box" type="file" name="written_image" accept=".png,.jpg,.jpeg,.pdf" />
+            {% if user.written_photo_file %}
+              <p class="muted" style="margin-top: 6px;">
+                Uploaded: <a style="color: #4ade80;" href="{{ url_for('static', filename='uploads/' + user.written_photo_file) }}" target="_blank">View Written Photo</a>
+              </p>
+            {% endif %}
+          </div>
+        </div>
+
+        <!-- Group Project Extra Details: Leader, Co-Leader & Members -->
+        <div id="groupFields" style="display: none; margin-top: 8px;">
+          <div class="info-grid">
+            <div class="form-group">
+              <label>Group Leader Name</label>
+              <input class="input-box" type="text" name="group_leader_name" value="{{ user.group_leader_name }}" placeholder="Enter Group Leader Name" />
+            </div>
+
+            <div class="form-group">
+              <label>Co-Leader Name</label>
+              <input class="input-box" type="text" name="group_coleader_name" value="{{ user.group_coleader_name }}" placeholder="Enter Co-Leader Name" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Other Group Members' Names &amp; Details</label>
+            <textarea class="input-box" name="group_members_details" rows="3" placeholder="List other members' names, Student IDs, roles, and details...">{{ user.group_members_details }}</textarea>
+          </div>
+        </div>
+
+        <!-- Full Project Details -->
+        <div class="form-group" style="margin-top: 6px;">
+          <label>Project Details &amp; Overview</label>
+          <textarea class="input-box" name="project_details" rows="4" placeholder="Write complete details about your project, features, workflow, and findings..." required>{{ user.project_details }}</textarea>
+        </div>
+
+        <button class="submit-full" type="submit">Submit Project</button>
+      </form>
+    </div>
+
+    <!-- College Student Application Form (14 Fields) + Document & Result Upload -->
+    <div class="glass-card">
+      <span class="badge">COLLEGE APPLICATION &amp; DOCUMENT UPLOAD</span>
+      <h3 style="margin-bottom: 6px; color: #ffffff;">Student Academic Form &amp; Result Upload</h3>
+      <p class="muted" style="margin-bottom: 16px;">
+        Fill in your 14 academic details and upload your Student ID/Document &amp; Semester Result (PDF, JPG, PNG).
+      </p>
+
+      <form method="post" action="{{ url_for('submit_application') }}" enctype="multipart/form-data">
+        <div class="info-grid">
+          <div class="form-group">
+            <label>1. College / Institute Name</label>
+            <input class="input-box" type="text" name="college_name" value="{{ user.college_name }}" placeholder="e.g. Dr. Sudhir Chandra Sur Institute..." required />
+          </div>
+
+          <div class="form-group">
+            <label>2. Department / Stream</label>
+            <select class="input-box" name="department" required>
+              <option value="">Select Department</option>
+              {% for dept in ['CSE', 'ECE', 'EE', 'AUE', 'CE DIPLOMA'] %}
+                <option value="{{ dept }}" {% if user.department == dept %}selected{% endif %}>{{ dept }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>3. Course / Degree Program</label>
+            <select class="input-box" name="course_program" required>
+              <option value="">Select Program</option>
+              {% for prog in ['B.Tech', 'B.Sc', 'BCA', 'BBA', 'M.Tech', 'MCA', 'Diploma'] %}
+                <option value="{{ prog }}" {% if user.course_program == prog %}selected{% endif %}>{{ prog }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>4. Current Semester</label>
+            <select class="input-box" name="current_semester" required>
+              <option value="">Select Semester</option>
+              {% for sem in ['1st Sem', '2nd Sem', '3rd Sem', '4th Sem', '5th Sem', '6th Sem', '7th Sem', '8th Sem'] %}
+                <option value="{{ sem }}" {% if user.current_semester == sem %}selected{% endif %}>{{ sem }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>5. University Roll Number</label>
+            <input class="input-box" type="text" name="university_roll" value="{{ user.university_roll }}" placeholder="Enter University Roll No." required />
+          </div>
+
+          <div class="form-group">
+            <label>6. University Registration No.</label>
+            <input class="input-box" type="text" name="registration_no" value="{{ user.registration_no }}" placeholder="Enter Registration No." required />
+          </div>
+
+          <div class="form-group">
+            <label>7. Admission Year / Batch</label>
+            <input class="input-box" type="text" name="admission_year" value="{{ user.admission_year }}" placeholder="e.g. 2024 - 2028" required />
+          </div>
+
+          <div class="form-group">
+            <label>8. Date of Birth</label>
+            <input class="input-box" type="date" name="dob" value="{{ user.dob }}" required />
+          </div>
+
+          <div class="form-group">
+            <label>9. Blood Group</label>
+            <select class="input-box" name="blood_group" required>
+              <option value="">Select Blood Group</option>
+              {% for bg in ['A+', 'A-', 'B+', 'B-', 'O+', 'O-', 'AB+', 'AB-'] %}
+                <option value="{{ bg }}" {% if user.blood_group == bg %}selected{% endif %}>{{ bg }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>10. Category</label>
+            <select class="input-box" name="category" required>
+              <option value="">Select Category</option>
+              {% for cat in ['General', 'SC', 'ST', 'OBC-A', 'OBC-B', 'EWS'] %}
+                <option value="{{ cat }}" {% if user.category == cat %}selected{% endif %}>{{ cat }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>11. Guardian / Father's Name</label>
+            <input class="input-box" type="text" name="guardian_name" value="{{ user.guardian_name }}" placeholder="Enter Guardian Name" required />
+          </div>
+
+          <div class="form-group">
+            <label>12. Guardian Contact Number</label>
+            <input class="input-box" type="text" name="guardian_phone" value="{{ user.guardian_phone }}" placeholder="10-digit Guardian Phone" required />
+          </div>
+
+          <div class="form-group">
+            <label>13. Previous Semester SGPA / CGPA (%)</label>
+            <input class="input-box" type="text" name="prev_cgpa" value="{{ user.prev_cgpa }}" placeholder="e.g. 8.65 SGPA / 84%" required />
+          </div>
+
+          <div class="form-group">
+            <label>14. Permanent Residential Address</label>
+            <input class="input-box" type="text" name="full_address" value="{{ user.full_address }}" placeholder="City, District, PIN Code" required />
+          </div>
+        </div>
+
+        <div class="info-grid" style="margin-top: 8px;">
+          <div class="form-group">
+            <label>Upload Student ID / Document (PDF / Image)</label>
+            <input class="input-box" type="file" name="id_doc" accept=".pdf,.png,.jpg,.jpeg" {% if not user.id_doc_file %}required{% endif %} />
+            {% if user.id_doc_file %}
+              <p class="muted" style="margin-top: 6px;">
+                Uploaded: <a style="color: #4ade80;" href="{{ url_for('static', filename='uploads/' + user.id_doc_file) }}" target="_blank">View Document</a>
+              </p>
+            {% endif %}
+          </div>
+
+          <div class="form-group">
+            <label>Upload Semester Result / Marksheet (PDF / Image)</label>
+            <input class="input-box" type="file" name="result_doc" accept=".pdf,.png,.jpg,.jpeg" {% if not user.result_doc_file %}required{% endif %} />
+            {% if user.result_doc_file %}
+              <p class="muted" style="margin-top: 6px;">
+                Uploaded: <a style="color: #4ade80;" href="{{ url_for('static', filename='uploads/' + user.result_doc_file) }}" target="_blank">View Result</a>
+              </p>
+            {% endif %}
+          </div>
+        </div>
+
+        <button class="submit-full" type="submit">
+          {{ 'Update Application & Documents' if user.app_status != 'Not Submitted' else 'Submit Application & Documents' }}
+        </button>
+      </form>
+    </div>
+
+    <!-- Change Password with CAPTCHA -->
+    <div class="glass-card">
+      <span class="badge">ACCOUNT SECURITY</span>
+      <h3 style="margin-bottom: 6px; color: #ffffff;">Change Account Password</h3>
+      <p class="muted" style="margin-bottom: 16px;">
+        Verify your old password and complete the security CAPTCHA to update your password.
+      </p>
+
+      {% if pass_err %}
+        <p class="muted" style="color: #fca5a5; margin-bottom: 14px; font-weight: 600;">{{ pass_err }}</p>
+      {% endif %}
+      {% if pass_msg %}
+        <p class="muted" style="color: #4ade80; margin-bottom: 14px; font-weight: 600;">{{ pass_msg }}</p>
+      {% endif %}
+
+      <form method="post" action="{{ url_for('change_password') }}">
+        <div class="info-grid">
+          <div class="form-group">
+            <label for="old_password">Old Password</label>
+            <div class="password-wrap">
+              <input class="input-box" id="old_password" type="password" name="old_password" placeholder="Enter current password" required />
+              <button class="show-btn" type="button" onclick="toggleField('old_password')">Show</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="new_password">New Password</label>
+            <div class="password-wrap">
+              <input class="input-box" id="new_password" type="password" name="new_password" placeholder="Create new password (4+)" required />
+              <button class="show-btn" type="button" onclick="toggleField('new_password')">Show</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="confirm_password">Confirm New Password</label>
+            <div class="password-wrap">
+              <input class="input-box" id="confirm_password" type="password" name="confirm_password" placeholder="Re-enter new password" required />
+              <button class="show-btn" type="button" onclick="toggleField('confirm_password')">Show</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group" style="max-width: 420px; margin-top: 6px;">
+          <label>Security CAPTCHA</label>
+          <div class="captcha-row">
+            <div class="captcha-display" id="passCaptchaQuestion">{{ pass_captcha_question }}</div>
+            <button class="refresh-btn" type="button" onclick="refreshPassCaptcha()">Refresh</button>
+          </div>
+          <input class="input-box" type="text" name="captcha" placeholder="Enter CAPTCHA answer" required />
+        </div>
+
+        <button class="submit-full" type="submit" style="max-width: 420px;">Update Password</button>
+      </form>
+    </div>
+
+    <!-- Account & Session Guard -->
+    <div class="glass-card">
+      <span class="badge">ACCOUNT &amp; SESSION GUARD</span>
+      <div class="info-grid">
+        <div class="info-box">
+          <span>Session State</span>
+          <strong>{{ 'Online' if user.is_online else 'Offline' }}</strong>
+        </div>
+        <div class="info-box">
+          <span>Last Login</span>
+          <strong>{{ user.last_login }}</strong>
+        </div>
+        <div class="info-box">
+          <span>Last Logout</span>
+          <strong>{{ user.last_logout }}</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="support-footer">
+   | Presented by:<span><a>  Team GenZ's From "SUR TECH" </span>|</a>
+  </footer>

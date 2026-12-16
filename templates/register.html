@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Register - GenZ'S</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+  <style>
+    .gender-btn-group {
+      display: flex;
+      gap: 10px;
+      margin-top: 6px;
+    }
+    .gender-option {
+      flex: 1;
+      position: relative;
+      cursor: pointer;
+    }
+    .gender-option input[type="radio"] {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .gender-pill {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #d1d5db;
+      font-size: 0.92rem;
+      font-weight: 500;
+      transition: all 0.2s ease;
+      user-select: none;
+    }
+    .gender-option input[type="radio"]:checked + .gender-pill {
+      background: rgba(34, 197, 94, 0.2);
+      border-color: #22c55e;
+      color: #4ade80;
+      box-shadow: 0 0 12px rgba(34, 197, 94, 0.25);
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar">
+    <div class="nav-links">
+      <a href="{{ url_for('index') }}">Home</a>
+      <a href="{{ url_for('user_login') }}">User Login</a>
+      <a href="{{ url_for('admin_login') }}">Admin Login</a>
+      <a href="{{ url_for('register') }}" class="active">Register</a>
+    </div>
+    <div class="brand">
+      <div class="brand-icon">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="32" height="32" role="img" aria-label="G Logo">
+          <defs>
+            <linearGradient id="metalFrame" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#374151" />
+              <stop offset="50%" stop-color="#111827" />
+              <stop offset="100%" stop-color="#1f2937" />
+            </linearGradient>
+            <linearGradient id="emeraldGlass" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#4ade80" />
+              <stop offset="50%" stop-color="#22c55e" />
+              <stop offset="100%" stop-color="#059669" />
+            </linearGradient>
+            <filter id="greenGlow" x="-20%" y="-20%" width="140%" height="140%">
+              <feDropShadow dx="0" dy="0" stdDeviation="2.5" flood-color="#22c55e" flood-opacity="0.65" />
+            </filter>
+          </defs>
+          <!-- Outer Dark Metal Octagonal Frame -->
+          <polygon points="20,6 44,6 56,18 56,24 44,24 40,18 24,18 18,24 18,40 24,46 42,46 44,44 44,37 32,37 32,28 56,28 56,46 44,58 20,58 8,46 8,18" fill="url(#metalFrame)" stroke="#4b5563" stroke-width="1.2" />
+          <!-- Inner Glowing Emerald Glass Core -->
+          <polygon points="21,10 43,10 52,19 52,21 46,21 41,15 23,15 15,23 15,41 23,49 43,49 47,45 47,34 35,34 35,31 52,31 52,45 43,54 21,54 12,45 12,19" fill="url(#emeraldGlass)" filter="url(#greenGlow)" />
+          <!-- Top Glass Specular Highlight -->
+          <line x1="21" y1="10" x2="43" y2="10" stroke="#bbf7d0" stroke-width="1.4" stroke-linecap="round" />
+        </svg>
+      </div>
+      <div class="brand-text">GenZ'S<span> AREA</span></div>
+    </div>
+  </nav>
+
+  <div class="login-wrapper">
+    <div class="glass-box login-box">
+      <div class="login-header">
+        <span class="badge">New Account</span>
+        <h2>New User Registration</h2>
+        <p>Create your GenZ'S account</p>
+      </div>
+
+      {% if error %}
+        <p style="color: #f87171; margin-bottom: 12px;">{{ error }}</p>
+      {% endif %}
+      {% if success %}
+        <p style="color: #4ade80; margin-bottom: 12px;">{{ success }}</p>
+      {% endif %}
+
+      <form id="registerForm" method="POST" action="{{ url_for('register') }}">
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" name="full_name" class="input-box" placeholder="Enter your full name" required />
+        </div>
+
+        <div class="form-group">
+          <label>Email Address</label>
+          <input type="email" name="email" id="registerEmail" class="input-box" placeholder="example@gmail.com" required />
+          <button type="button" class="submit-full" id="sendOtpButton" style="margin-top: 8px;">Send email code</button>
+          <p id="otpStatus" role="status" style="margin-top: 8px;"></p>
+        </div>
+
+        <div class="form-group">
+          <label>Email verification code</label>
+          <input type="text" name="otp" id="registerOtp" class="input-box" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="6-digit code" required />
+        </div>
+
+        <div class="form-group">
+          <label>Gender</label>
+          <div class="gender-btn-group">
+            <label class="gender-option">
+              <input type="radio" name="gender" value="Male" required />
+              <span class="gender-pill">Male</span>
+            </label>
+            <label class="gender-option">
+              <input type="radio" name="gender" value="Female" />
+              <span class="gender-pill">Female</span>
+            </label>
+            <label class="gender-option">
+              <input type="radio" name="gender" value="Other" />
+              <span class="gender-pill">Other</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Mobile Number</label>
+          <input type="tel" name="mobile" class="input-box" placeholder="Enter 10-Digits" required />
+        </div>
+
+        <div class="form-group">
+          <label>Student ID</label>
+          <input type="text" name="student_id" class="input-box" placeholder="DSC/20**/****" required />
+        </div>
+
+        
+
+        <div class="form-group">
+          <label>Create Password</label>
+          <div class="password-wrap">
+            <input type="password" name="password" id="createPass" class="input-box" placeholder="Create password" required />
+            <button type="button" class="show-btn" onclick="togglePass('createPass', this)">Show</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Confirm Password</label>
+          <div class="password-wrap">
+            <input type="password" name="confirm_password" id="confirmPass" class="input-box" placeholder="Confirm password" required />
+            <button type="button" class="show-btn" onclick="togglePass('confirmPass', this)">Show</button>
+          </div>
+        </div>
+
+        <button type="submit" class="submit-full">Register</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    function togglePass(inputId, btn) {
+      const input = document.getElementById(inputId);
+      if (input.type === 'password') {
+        input.type = 'text';
+        btn.textContent = 'Hide';
+      } else {
+        input.type = 'password';
+        btn.textContent = 'Show';
+      }
+    }
+
+    document.getElementById('sendOtpButton').addEventListener('click', async function () {
+      const email = document.getElementById('registerEmail').value.trim();
+      const status = document.getElementById('otpStatus');
+      if (!email) {
+        status.textContent = 'Enter your email address first.';
+        status.style.color = '#f87171';
+        return;
+      }
+      this.disabled = true;
+      status.textContent = 'Sending code...';
+      try {
+        const response = await fetch('{{ url_for("send_registration_otp") }}', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email })
+        });
+        const result = await response.json();
+        status.textContent = result.message || result.error;
+        status.style.color = response.ok ? '#4ade80' : '#f87171';
+      } catch (_) {
+        status.textContent = 'Could not contact the server. Try again.';
+        status.style.color = '#f87171';
+      } finally {
+        this.disabled = false;
+      }
+    });
+
+    document.getElementById('registerForm').addEventListener('submit', function (e) {
+      const pass = document.getElementById('createPass').value;
+      const confirm = document.getElementById('confirmPass').value;
+      if (pass !== confirm) {
+        e.preventDefault();
+        alert('Create Password and Confirm Password must match.');
+      }
+    });
+  </script>
+  <footer class="support-footer">
+    Presented by:<span><a>Team GenZ's From "SUR TECH" </span>|</a> Need Help? Customer Support:
+    <a href="mailto:genzsarea@gmail.com">genzsarea@gmail.com</a> |
+    <a href="tel:+91 9332726602">+91 9332726602</a> (9 AM – 9 PM)
+  </footer>
+</body>
+</html>
